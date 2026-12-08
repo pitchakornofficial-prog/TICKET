@@ -9,6 +9,7 @@ import {
   updateOrganizerPayoutAccount,
   deleteOrganizerPayoutAccount,
 } from '@/server/organizer-finance.ts';
+import { readBoundedJson } from '@/server/upload-quota.ts';
 import type { Pool } from 'pg';
 
 export async function GET(request: Request) {
@@ -42,7 +43,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    assertSameOrigin(request);
+    const originError = assertSameOrigin(request);
+    if (originError) return originError;
 
     const auth = getAuth();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -56,7 +58,7 @@ export async function POST(request: Request) {
     }
 
     const pool = auth.options.database as Pool;
-    const body = (await request.json().catch(() => ({}))) as {
+    const body = (await readBoundedJson(request, 256 * 1024).catch(() => ({}))) as {
       accountName?: string;
       accountNumber?: string;
       bankName?: string;
@@ -84,7 +86,8 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    assertSameOrigin(request);
+    const originError = assertSameOrigin(request);
+    if (originError) return originError;
 
     const auth = getAuth();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -98,7 +101,7 @@ export async function PUT(request: Request) {
     }
 
     const pool = auth.options.database as Pool;
-    const body = (await request.json().catch(() => ({}))) as {
+    const body = (await readBoundedJson(request, 256 * 1024).catch(() => ({}))) as {
       id?: string;
       accountName?: string;
       accountNumber?: string;
@@ -131,7 +134,8 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    assertSameOrigin(request);
+    const originError = assertSameOrigin(request);
+    if (originError) return originError;
 
     const auth = getAuth();
     const session = await auth.api.getSession({ headers: request.headers });

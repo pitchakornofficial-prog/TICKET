@@ -4,11 +4,13 @@ import { getAuth, readActor } from '@/server/auth.ts';
 import { assertSameOrigin } from '@/server/origin.ts';
 import { createSafeErrorResponse } from '@/server/api-error.ts';
 import { inspectTicketPayload, getRecentSampleTickets } from '@/server/ticket-inspector.ts';
+import { readBoundedJson } from '@/server/upload-quota.ts';
 import type { Pool } from 'pg';
 
 export async function POST(request: Request) {
   try {
-    assertSameOrigin(request);
+    const originError = assertSameOrigin(request);
+    if (originError) return originError;
 
     const auth = getAuth();
     const actor = await readActor(auth, request.headers);
@@ -17,7 +19,7 @@ export async function POST(request: Request) {
     }
 
     const pool = auth.options.database as Pool;
-    const body = (await request.json().catch(() => ({}))) as { qrPayloadOrCode?: string };
+    const body = (await readBoundedJson(request, 64 * 1024).catch(() => ({}))) as { qrPayloadOrCode?: string };
 
     const result = await inspectTicketPayload(pool, actor, {
       qrPayloadOrCode: body.qrPayloadOrCode || '',

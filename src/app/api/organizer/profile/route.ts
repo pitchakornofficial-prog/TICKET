@@ -4,6 +4,7 @@ import { createSafeErrorResponse } from '@/server/api-error.ts';
 import { getAuth } from '@/server/auth.ts';
 import { assertSameOrigin } from '@/server/origin.ts';
 import { getOrganizerProfile, updateOrganizerProfile } from '@/server/organizer-finance.ts';
+import { readBoundedJson } from '@/server/upload-quota.ts';
 import type { Pool } from 'pg';
 
 export async function GET(request: Request) {
@@ -37,7 +38,8 @@ export async function GET(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    assertSameOrigin(request);
+    const originError = assertSameOrigin(request);
+    if (originError) return originError;
 
     const auth = getAuth();
     const session = await auth.api.getSession({ headers: request.headers });
@@ -51,7 +53,7 @@ export async function PUT(request: Request) {
     }
 
     const pool = auth.options.database as Pool;
-    const body = (await request.json().catch(() => ({}))) as {
+    const body = (await readBoundedJson(request, 64 * 1024).catch(() => ({}))) as {
       organizerName?: string;
       primaryPhone?: string;
       backupContactName?: string;

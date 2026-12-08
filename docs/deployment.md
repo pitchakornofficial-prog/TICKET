@@ -1,5 +1,36 @@
 # Deployment — AWS Singapore
 
+## Production Release 2026-11-25 (ticket-production-web:36 — Sync origin/pitcha & Scale to 1 Task)
+
+Fast-forwarded `dev-phat` to `origin/pitcha` (`a3d2dc2` — QR white-background PNG flattening, email designer & master template, direct tickets, ticket inspector, home banners DB sync, organizer finance/profile/payout-accounts, event audit logs), resolved uncommitted merge conflict markers in `src/server/ticket-delivery.ts`, fixed duplicate `color-scheme` CSS rules in `src/app/globals.css`, hardened new routes (`organizer/profile`, `organizer/payout-accounts`, `back-office/tickets/inspect`) with `readBoundedJson` and checked `assertSameOrigin`, and deployed to `ticket-production` (`ap-southeast-1`, Account `901708383730`) with task count scaled down to `1`.
+
+### 1. Pre-Deployment Verification
+- Quality gates passed: `npm run typecheck`, `npm run lint` (641 files), `npm run test:unit` (170 files / 1,159 tests), `npm run build` (standalone bundle).
+
+### 2. ARM64 ECR Images, CloudFormation Rollout & Scale-Down
+- `WebImage` (`prod-web-20261125-a3d2dc2`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:5e3e6fe21e193a4eebb267bb562bd31f4ea73682a536d76dd909e748293ae850`
+- `OperationsImage` (`prod-ops-20261125-a3d2dc2`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:54c7b47a713b3bbc80db1f7f750e13832524a50ed1f426dde2c77b1c57acf7ee`
+- Autoscaling target updated to `MinCapacity: 1 / MaxCapacity: 4`; CloudFormation `ticket-production` -> `UPDATE_COMPLETE`; `ticket-production-web:36` running `1/1` task (`cc202a0fc69e47d89ab082db9ab716ff`, `172.31.40.190:3000`, `ap-southeast-1a`, ALB `healthy`).
+- Live smoke check (`https://ticket.phatysd.me`): `GET /api/health`, `/`, `/news`, `/api/public/events`, `/api/public/banners` -> `HTTP 200`; `POST /api/auth/sign-in/email` -> `HTTP 401`.
+
+---
+
+## Production Release 2026-11-23 (ticket-production-web:35 — Merge origin/pitcha preferring dev-phat)
+
+Merged `origin/pitcha` (`cf19221` — prohibited items management, 24h datetime picker, admin concert override, payment QR download route) into `dev-phat` (`-X ours`, preserving all `dev-phat` security hardening, real-DB overview/analytics, and live `jsQR` scanner camera), hardened new routes with `readBoundedJson` (`5f35795`), and deployed to `ticket-production` (`ap-southeast-1`, Account `901708383730`).
+
+### 1. Pre-Deployment Verification & Migration
+- Quality gates passed: `npm run typecheck`, `npm run lint` (594 files), `npm run test:unit` (159 files / 1,076 tests), `npm run build` (62 static pages).
+- `OperationsTask` (`ticket-production-operations:26`, task `0508d746fff442bf956d1e08b4e961c8`) exited with `exitCode: 1` due to `ERR_MODULE_NOT_FOUND` on `next/cache` in `src/server/cache.ts` under standalone Node ESM runner (non-blocking for web runtime: `site_prohibited_items` auto-initializes via `ensureProhibitedItemsSchema` on first request, and all 12 prior schemas were already verified in `:23`).
+
+### 2. ARM64 ECR Images, CloudFormation Rollout & Pre-Scale
+- `WebImage` (`prod-web-20261123-5f35795`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:2c1d1e37cbc0bbcb36cd758527e2b07760daed5486577fa476e14f5d35c98f70`
+- `OperationsImage` (`prod-ops-20261123-5f35795`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:b0f79b15df7257de11e3f1e1268e0b74cc9684001e489d4b713eb6a3262c959f`
+- CloudFormation change set `release-20261123-5f35795` -> `UPDATE_COMPLETE`; `ticket-production-web:35` scaled to `desiredCount: 4` (`MinCapacity: 4 / MaxCapacity: 4`, 4/4 ALB targets `healthy`).
+- Live smoke check (`https://ticket.phatysd.me`): `GET /api/health`, `/`, `/news`, `/api/public/events` -> `HTTP 200`; `POST /api/auth/sign-in/email` -> `HTTP 401`.
+
+---
+
 ## Production Release 2026-11-23 (ticket-production-web:34 — Live Scanner Camera & Mobile Responsive)
 
 Deployed from branch `dev-phat` (`1a4c752`) to `ticket-production` (`ap-southeast-1`, Account `901708383730`), enabling real rear-camera QR scanning (`getUserMedia` + `BarcodeDetector` / `jsQR` fallback) and fixing mobile responsive layout on `/back-office/scanner`.
