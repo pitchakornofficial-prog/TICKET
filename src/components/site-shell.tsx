@@ -135,6 +135,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
     pendingExitCallbackRef.current = null;
   };
 
+  if (pathname === '/maintenance') return children;
+
   if (isBackOffice) {
     return (
       <div className="site-shell back-office-shell">

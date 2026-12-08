@@ -1,5 +1,53 @@
 # Deployment — AWS Singapore
 
+## Production Release 2026-11-27 (ticket-production-web:39 — Sync origin/pitcha 0bcf18d)
+
+Fast-forwarded `dev-phat` to `origin/pitcha` (`0bcf18d` — rendered ticket PNG image handling, embedded Kanit TTF fonts, ticket image route & visual verification suite), preserved local production hardening (`readBoundedJson`/`assertSameOrigin` and build-time `owner-contact-info` fallback), and deployed to `ticket-production` (`ap-southeast-1`, Account `901708383730`) at `desiredCount: 1`.
+
+### 1. Pre-Deployment Verification
+- Security & integrity checks: 0 unbounded `request.json()` calls in `src/app/api/`, 0 mock data constants, 0 conflict markers.
+- Quality gates passed: `npm run typecheck`, `npm run lint` (673 files), `npm run test:unit` (186 files / 1,232 tests), Docker ARM64 production build.
+
+### 2. ARM64 ECR Images, CloudFormation Rollout & 1-Task Capacity
+- `WebImage` (`prod-web-20261127-0bcf18d`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:327fc88e2230ce219b536067a3dd0ddf0b2272c743c2f7abbbf337f6642fe4e3`
+- `OperationsImage` (`prod-ops-20261127-0bcf18d`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:5b6e0d152486c521c3fd2dfab860024356281a5fcd98a6edd5f4816832555f79`
+- CloudFormation `ticket-production` -> `UPDATE_COMPLETE`; `ticket-production-web:39` running `1/1` task (`172.31.22.176:3000`, `ap-southeast-1b`, ALB `healthy`).
+- Live smoke check (`https://ticket.phatysd.me`): `GET /api/health`, `/`, `/about`, `/contact`, `/api/public/events`, `/api/public/banners` -> `HTTP 200`; `POST /api/auth/sign-in/email` -> `HTTP 401`.
+
+---
+
+## Production Release 2026-11-27 (ticket-production-web:38 — Sync origin/pitcha 32552ea & 1 Task)
+
+Fast-forwarded `dev-phat` to `origin/pitcha` (`32552ea` — inline ticket card images & improved poster handling, SEO `robots.ts`/`sitemap.ts`, PDPA modal, public contact DB sync, scanner offline backup/chunked sync & torch/inspector enhancements, organizer contact support & settings/bank sync), fixed build-time `DATABASE_URL` prerender fallback in `src/server/owner-contact-info.ts` + `/about` + `/contact`, preserved `readBoundedJson`/`assertSameOrigin` hardening on `organizer/profile`, `organizer/payout-accounts`, and `back-office/tickets/inspect`, and deployed to `ticket-production` (`ap-southeast-1`, Account `901708383730`) at `desiredCount: 1`.
+
+### 1. Pre-Deployment Verification
+- Security & integrity checks: 0 unbounded `request.json()` calls in `src/app/api/`, 0 mock data constants, 0 conflict markers.
+- Quality gates passed: `npm run typecheck`, `npm run lint` (671 files), `npm run test:unit` (186 files / 1,232 tests), Docker ARM64 production build.
+
+### 2. ARM64 ECR Images, CloudFormation Rollout & 1-Task Capacity
+- `WebImage` (`prod-web-20261127-32552ea`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:c3ea5fa8a178e8ec6d456fef8ac053f44c1baae2d45d3c049cc230a35e85a985`
+- `OperationsImage` (`prod-ops-20261127-32552ea`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:f90fb3241c3cca7f405b65feed9594a57fc53f042defd3979c1d0cb4cbbc0616`
+- Autoscaling target: `MinCapacity: 1 / MaxCapacity: 4`; CloudFormation `ticket-production` -> `UPDATE_COMPLETE`; `ticket-production-web:38` running `1/1` task (`172.31.36.100:3000`, `ap-southeast-1a`, ALB `healthy`).
+- Live smoke check (`https://ticket.phatysd.me`): `GET /api/health`, `/`, `/about`, `/contact`, `/robots.txt`, `/sitemap.xml`, `/api/public/events` -> `HTTP 200`; `POST /api/auth/sign-in/email` -> `HTTP 401`.
+
+---
+
+## Production Release 2026-11-25 (ticket-production-web:37 — Sync origin/pitcha 60cde54 & 1 Task)
+
+Fast-forwarded `dev-phat` to `origin/pitcha` (`60cde54` — enhanced ticket email card images & scenario subjects, ticket inspector SQL hardening, real-DB notifications, organizer news approval flow, navbar search & mobile sticky refinements) while preserving `readBoundedJson` and `assertSameOrigin` hardening on `organizer/profile`, `organizer/payout-accounts`, and `back-office/tickets/inspect`, and deployed to `ticket-production` (`ap-southeast-1`, Account `901708383730`) at `desiredCount: 1`.
+
+### 1. Pre-Deployment Verification
+- Security & integrity checks: 0 unbounded `request.json()` calls in `src/app/api/`, 0 mock data constants, 0 conflict markers.
+- Quality gates passed: `npm run typecheck`, `npm run lint` (651 files), `npm run test:unit` (174 files / 1,178 tests), Docker ARM64 production build.
+
+### 2. ARM64 ECR Images, CloudFormation Rollout & 1-Task Capacity
+- `WebImage` (`prod-web-20261125-60cde54`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:a5c2fb9fd2448f0bcd76993e78e0d62b1fde5c17782b354f9dde283b222e9661`
+- `OperationsImage` (`prod-ops-20261125-60cde54`): `901708383730.dkr.ecr.ap-southeast-1.amazonaws.com/ticket-workload-test@sha256:3308286a9128dacf0eccb6152d9dd0c08b5fa9ad85cbd492a601fdd136c7bb56`
+- Autoscaling target: `MinCapacity: 1 / MaxCapacity: 4`; CloudFormation `ticket-production` -> `UPDATE_COMPLETE`; `ticket-production-web:37` running `1/1` task (`172.31.18.159:3000`, `ap-southeast-1b`, ALB `healthy`).
+- Live smoke check (`https://ticket.phatysd.me`): `GET /api/health`, `/`, `/news`, `/api/public/events`, `/api/public/banners` -> `HTTP 200`; `POST /api/auth/sign-in/email` -> `HTTP 401`.
+
+---
+
 ## Production Release 2026-11-25 (ticket-production-web:36 — Sync origin/pitcha & Scale to 1 Task)
 
 Fast-forwarded `dev-phat` to `origin/pitcha` (`a3d2dc2` — QR white-background PNG flattening, email designer & master template, direct tickets, ticket inspector, home banners DB sync, organizer finance/profile/payout-accounts, event audit logs), resolved uncommitted merge conflict markers in `src/server/ticket-delivery.ts`, fixed duplicate `color-scheme` CSS rules in `src/app/globals.css`, hardened new routes (`organizer/profile`, `organizer/payout-accounts`, `back-office/tickets/inspect`) with `readBoundedJson` and checked `assertSameOrigin`, and deployed to `ticket-production` (`ap-southeast-1`, Account `901708383730`) with task count scaled down to `1`.

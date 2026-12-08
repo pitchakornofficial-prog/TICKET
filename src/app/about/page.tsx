@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheckIcon, CheckCircleIcon, InfoIcon } from '@/components/icons';
 import { FloatingBackToTop } from '@/components/floating-back-to-top';
-import { getDatabasePool } from '@/server/database';
 import { readPublicOwnerContactInfo } from '@/server/owner-contact-info';
 
 export const revalidate = 60;
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const contact = await readPublicOwnerContactInfo(getDatabasePool());
+  const contact = await readPublicOwnerContactInfo();
 
   return (
     <article className="static-page" aria-labelledby="about-title">

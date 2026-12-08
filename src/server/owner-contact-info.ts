@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { inTransaction } from './database.ts';
+import { getDatabasePool, inTransaction } from './database.ts';
 import { DEFAULT_OWNER_CONTACT_INFO } from '../lib/owner-contact-sync.ts';
 
 export const CONTACT_FIELDS = [
@@ -37,9 +37,9 @@ export async function writeOwnerContactInfo(pool: Pool, data: SharedContactInfo)
  * Read owner contact info for public customer pages (/contact, /about),
  * falling back cleanly to DEFAULT_OWNER_CONTACT_INFO when unset or offline.
  */
-export async function readPublicOwnerContactInfo(pool: Pool): Promise<SharedContactInfo> {
+export async function readPublicOwnerContactInfo(pool?: Pool): Promise<SharedContactInfo> {
   try {
-    const saved = await readOwnerContactInfo(pool);
+    const saved = await readOwnerContactInfo(pool ?? getDatabasePool());
     if (!saved) {
       return DEFAULT_OWNER_CONTACT_INFO;
     }
